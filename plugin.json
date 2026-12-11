@@ -1,18 +1,18 @@
 {
-  "id": "example",
-  "name": "Exemple",
+  "id": "websocket",
+  "name": "Pont WebSocket",
   "version": "0.0.0",
   "api": 1,
   "type": "process",
   "main": "bin/{arch}/plugin",
-  "description": "Plugin d'exemple : bienvenue, commande !hello, compteur de connexions.",
+  "description": "Expose l'API des plugins sur une WebSocket : un programme distant s'y connecte et devient un plugin.",
   "authors": ["YetAnotherRandomProject"],
-  "repository": "YetAnotherRandomProject/fsm-plugin-base",
+  "repository": "YetAnotherRandomProject/fsm-plugin-websocket",
   "depends": [],
   "optional_depends": [],
   "lua_console": false,
   "settings": [
-    { "key": "greeting", "type": "string", "label": "Message de bienvenue", "description": "{player} : nom du joueur ; {count} : nombre de connexions.", "default": "Bienvenue {player} ! (connexion n°{count})" },
-    { "key": "block_stop_with_players", "type": "boolean", "label": "Refuser l'arrêt quand des joueurs sont connectés", "default": false }
+    { "key": "token", "type": "secret", "label": "Jeton d'accès", "description": "Exigé des clients (en-tête Authorization: Bearer, ou ?token=). Sans jeton, toute connexion est refusée." },
+    { "key": "max_clients", "type": "integer", "label": "Clients simultanés au plus", "default": 10 }
   ]
 }

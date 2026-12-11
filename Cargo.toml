@@ -1,5 +1,5 @@
 [package]
-name = "fsm-plugin"
+name = "fsm-plugin-websocket"
 version = "0.0.0"
 edition = "2024"
 publish = false

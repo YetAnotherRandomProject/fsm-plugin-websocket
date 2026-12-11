@@ -3,7 +3,7 @@
 version = 4
 
 [[package]]
-name = "fsm-plugin"
+name = "fsm-plugin-websocket"
 version = "0.0.0"
 dependencies = [
  "serde_json",

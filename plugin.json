@@ -1,0 +1,18 @@
+{
+  "id": "example",
+  "name": "Exemple",
+  "version": "0.0.0",
+  "api": 1,
+  "type": "process",
+  "main": "bin/{arch}/plugin",
+  "description": "Plugin d'exemple : bienvenue, commande !hello, compteur de connexions.",
+  "authors": ["YetAnotherRandomProject"],
+  "repository": "YetAnotherRandomProject/fsm-plugin-base",
+  "depends": [],
+  "optional_depends": [],
+  "lua_console": false,
+  "settings": [
+    { "key": "greeting", "type": "string", "label": "Message de bienvenue", "description": "{player} : nom du joueur ; {count} : nombre de connexions.", "default": "Bienvenue {player} ! (connexion n°{count})" },
+    { "key": "block_stop_with_players", "type": "boolean", "label": "Refuser l'arrêt quand des joueurs sont connectés", "default": false }
+  ]
+}

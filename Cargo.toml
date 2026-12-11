@@ -1,0 +1,18 @@
+[package]
+name = "fsm-plugin"
+version = "0.0.0"
+edition = "2024"
+publish = false
+
+# Le binaire s'appelle toujours « plugin » : plugin.json le référence par bin/{arch}/plugin.
+[[bin]]
+name = "plugin"
+path = "src/main.rs"
+
+[dependencies]
+serde_json = "1"
+
+[profile.release]
+opt-level = "s"
+lto = true
+strip = true

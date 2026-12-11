@@ -1,0 +1,30 @@
+name: Initialisation
+
+# Dans un dépôt créé depuis ce template : renseigne plugin.json (id tiré du nom du dépôt,
+# « fsm-plugin-bienvenue » -> « bienvenue », auteur, dépôt). Ne fait rien ensuite.
+
+on:
+  push:
+    branches: [main, master]
+
+permissions:
+  contents: write
+
+jobs:
+  init:
+    if: github.repository != 'YetAnotherRandomProject/fsm-plugin-base'
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - name: Personnaliser plugin.json
+        run: |
+          [ "$(jq -r .id plugin.json)" = "example" ] || { echo "Déjà initialisé."; exit 0; }
+          repo="${GITHUB_REPOSITORY#*/}"
+          id=$(printf '%s' "${repo#fsm-plugin-}" | tr '[:upper:]' '[:lower:]' | sed 's/[^a-z0-9_-]/-/g' | cut -c1-64)
+          jq --arg id "$id" --arg r "$GITHUB_REPOSITORY" --arg o "$GITHUB_REPOSITORY_OWNER" \
+            '.id = $id | .name = $id | .repository = $r | .authors = [$o] | .version = "0.0.0"' plugin.json > plugin.tmp
+          mv plugin.tmp plugin.json
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -am "Initialisation du plugin $id"
+          git push

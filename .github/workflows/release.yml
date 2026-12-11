@@ -1,0 +1,60 @@
+name: Release
+
+# Tag vX.Y.Z : construit le plugin pour Linux x86_64 et aarch64 (binaires statiques musl), puis
+# publie <id>-X.Y.Z.zip dans la release. Le manager installe ce zip (dépôt owner/repo).
+
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    name: Binaire (${{ matrix.arch }})
+    strategy:
+      matrix:
+        include:
+          - arch: x86_64
+            runner: ubuntu-24.04
+          - arch: aarch64
+            runner: ubuntu-24.04-arm
+    runs-on: ${{ matrix.runner }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: ${{ matrix.arch }}-unknown-linux-musl
+      - run: sudo apt-get update && sudo apt-get install -y musl-tools
+      - run: cargo build --release --locked --target ${{ matrix.arch }}-unknown-linux-musl
+      - uses: actions/upload-artifact@v4
+        with:
+          name: bin-${{ matrix.arch }}
+          path: target/${{ matrix.arch }}-unknown-linux-musl/release/plugin
+          if-no-files-found: error
+
+  package:
+    name: Paquet et release
+    needs: build
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          path: artifacts
+      - name: Paquet
+        run: |
+          version="${GITHUB_REF_NAME#v}"
+          id=$(jq -r .id plugin.json)
+          for arch in x86_64 aarch64; do
+            install -D -m 755 "artifacts/bin-$arch/plugin" "pkg/bin/$arch/plugin"
+          done
+          jq --arg v "$version" '.version = $v' plugin.json > pkg/plugin.json
+          cp README.md pkg/
+          (cd pkg && zip -r "../$id-$version.zip" .)
+          echo "ZIP=$id-$version.zip" >> "$GITHUB_ENV"
+      - name: Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release create "$GITHUB_REF_NAME" "$ZIP" --title "$GITHUB_REF_NAME" --generate-notes
